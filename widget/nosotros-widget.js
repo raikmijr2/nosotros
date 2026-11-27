@@ -6,7 +6,7 @@
 // Solo se guarda un token de sesión en el llavero del iPhone, nunca tu contraseña.
 // El script se actualiza solo cuando hay una versión nueva publicada en la web de Nosotros.
 
-const VERSION = 2;
+const VERSION = 3;
 const API_KEY = 'AIzaSyBjl_9oUrA649GbgXCL26UpLzAhhBlpm2c';
 const PROJECT = 'nosotros-pareja-46948';
 const APP_URL = 'https://raikmijr2.github.io/nosotros/';
@@ -385,19 +385,21 @@ function largeWidget(d) {
   return w;
 }
 
-// Widgets de la pantalla de bloqueo
+// Widgets de la pantalla de bloqueo: solo el último mensaje de tu pareja
 function accessoryWidget(d, family) {
   const w = new ListWidget();
   w.url = runUrl('menu');
   w.refreshAfterDate = new Date(Date.now() + REFRESH_MINUTES * 60 * 1000);
-  const m = moodOf(d.mood[d.partner]);
+  const text = d.note ? d.note.text : `Sin mensajes de ${d.partnerName}`;
   if (family === 'accessoryCircular') {
-    addSymbol(w, m ? m.icon : 'heart', 22, Color.white());
+    const t = addLabel(w, text, 11, Color.white(), 'semibold', 4);
+    t.minimumScaleFactor = 0.5;
+    t.centerAlignText();
   } else if (family === 'accessoryInline') {
-    addLabel(w, m ? `${d.partnerName} está ${m.label}` : `${d.partnerName}: sin ánimo todavía`, 12, Color.white());
+    addLabel(w, text, 12, Color.white());
   } else {
-    addLabel(w, m ? `${d.partnerName} está ${m.label}` : d.partnerName, 13, Color.white(), 'bold');
-    addLabel(w, d.note ? `«${d.note.text}»` : 'Sin mensajes nuevos', 12, Color.white(), 'regular', 2);
+    const t = addLabel(w, text, 15, Color.white(), 'semibold', 3);
+    t.minimumScaleFactor = 0.6;
   }
   return w;
 }
