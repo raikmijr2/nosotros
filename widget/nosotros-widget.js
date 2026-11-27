@@ -333,7 +333,7 @@ function accessoryWidget(d, family) {
 }
 
 function buildWidget(d, family) {
-  if (d.state === 'login') return messageWidget('Entra en tu cuenta', 'Abre Scriptable y ejecuta el script «Nosotros» para iniciar sesión.');
+  if (d.state === 'login') return messageWidget('Entra en tu cuenta', 'Abre Scriptable, toca este script y pulsa ▶ para iniciar sesión.');
   if (d.state === 'offline') return messageWidget('Sin conexión', 'El widget se actualizará cuando vuelva internet.');
   if (d.state === 'nopair') return messageWidget('Conecta con tu pareja', 'Abre Nosotros y usa un código de pareja para empezar.');
   if (d.state === 'waiting') return messageWidget('Esperando a tu pareja', `Comparte el código ${d.code} desde la app.`);
