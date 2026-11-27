@@ -6,7 +6,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {
   initializeFirestore, getFirestore, persistentLocalCache, doc, getDoc, setDoc, updateDoc, addDoc,
-  deleteDoc, collection, query, orderBy, limit, onSnapshot, serverTimestamp, arrayUnion, writeBatch,
+  deleteDoc, collection, query, orderBy, limit, onSnapshot, serverTimestamp, arrayUnion, arrayRemove, writeBatch,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import { firebaseConfig } from './firebase-config.js';
 
@@ -190,7 +190,14 @@ function watchCouple(cid) {
     st.couple = snap.exists() ? snap.data() : null;
     if (st.couple && st.couple.members.length === 2) startData(cid);
     render();
-  }, (e) => { toast(friendlyError(e), true); });
+  }, (e) => {
+    // Ya no eres miembro de esa pareja (saliste o se borró): vuelves a la pantalla de emparejar
+    if (e.code === 'permission-denied' && me()) {
+      updateDoc(doc(db, 'users', me()), { coupleId: null }).catch(() => {});
+      return;
+    }
+    toast(friendlyError(e), true);
+  });
 }
 
 function startData(cid) {
@@ -371,9 +378,14 @@ function waitingHTML() {
       <button class="btn primary block" data-act="share-code">Compartir código</button>
       <span class="pulse">Esperando a que se una…</span>
     </section>
+    ${leaveCard('Si prefieres usar otro código, sal de esta pareja y empieza de nuevo.')}
     <button class="link" data-act="signout">Cerrar sesión</button>
   </main>`;
 }
+const leaveCard = (text) => `<section class="card">
+    <p class="muted">${text}</p>
+    <button class="btn danger block" data-act="leave">${st.leaveArmed ? 'Toca otra vez para salir' : 'Salir de esta pareja'}</button>
+  </section>`;
 
 function mainHTML() {
   const screens = { hoy: hoyHTML, preguntas: preguntasHTML, juegos: juegosHTML, planes: planesHTML, ajustes: ajustesHTML };
@@ -628,7 +640,8 @@ function ajustesHTML() {
     <section class="card">
       <p class="muted">Sesión iniciada como ${esc(st.user.email)}. Solo vosotros dos podéis ver lo que escribís.</p>
       <button class="btn block" data-act="signout">Cerrar sesión</button>
-    </section>`;
+    </section>
+    ${leaveCard(`Si sales de la pareja, ${nameOf(partner())} conserva lo que habéis escrito y tú podrás conectarte con otra cuenta usando un código nuevo.`)}`;
 }
 
 /* ================= acciones ================= */
@@ -716,6 +729,22 @@ document.addEventListener('click', async (e) => {
         await setDoc(ref, { members: [me()], names: { [me()]: st.profile.name }, code, startedOn: start, createdAt: serverTimestamp() });
         await setDoc(doc(db, 'codes', code), { coupleId: ref.id, createdBy: me() });
         await updateDoc(doc(db, 'users', me()), { coupleId: ref.id });
+      });
+      break;
+    }
+    case 'leave': {
+      if (!st.leaveArmed) {
+        st.leaveArmed = true; render();
+        setTimeout(() => { st.leaveArmed = false; render(); }, 4000);
+        break;
+      }
+      st.leaveArmed = false;
+      const leaving = cid;
+      await guard(async () => {
+        await updateDoc(doc(db, 'couples', leaving), { members: arrayRemove(me()) });
+        await updateDoc(doc(db, 'users', me()), { coupleId: null });
+        st.tab = 'hoy';
+        toast('Has salido de la pareja');
       });
       break;
     }

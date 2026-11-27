@@ -47,6 +47,11 @@ service cloud.firestore {
           && request.resource.data.members == resource.data.members.concat([request.auth.uid])
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'names'])
           && request.resource.data.names.diff(resource.data.names).affectedKeys().hasOnly([request.auth.uid]))
+        ||
+        // un miembro sale de la pareja (solo puede quitarse a sí mismo)
+        (request.auth.uid in resource.data.members
+          && request.resource.data.members == resource.data.members.removeAll([request.auth.uid])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members']))
       );
       allow delete: if signedIn() && request.auth.uid in resource.data.members;
 
