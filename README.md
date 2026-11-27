@@ -21,6 +21,10 @@ App de pareja para el móvil (PWA) con cuentas reales y sincronización entre lo
 2. Cada uno crea su cuenta.
 3. Uno toca «Crear código» y el otro lo escribe en «Tengo un código».
 
+## Widget para el iPhone
+
+Con la app gratuita Scriptable: instrucciones en [`widget.html`](widget.html) y código en [`widget/nosotros-widget.js`](widget/nosotros-widget.js). Lee los datos con la API REST de Firebase usando la sesión de la propia persona, así que se aplican las mismas reglas de seguridad.
+
 ## Probar en el ordenador
 
 ```

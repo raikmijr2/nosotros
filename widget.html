@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F3F1F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15131B" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+<title>Widget de Nosotros</title>
+<style>
+  .steps-big { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; counter-reset: paso; }
+  .steps-big li { counter-increment: paso; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; align-items: start; }
+  .steps-big li::before { content: counter(paso); width: 28px; height: 28px; border-radius: 50%; background: var(--primary); color: var(--on-primary); display: grid; place-items: center; font-weight: 600; font-size: 14px; }
+  .code-box { width: 100%; min-height: 120px; font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace; }
+  .note-box { background: var(--surface-2); border-radius: 14px; padding: 12px 14px; font-size: 14px; color: var(--muted); }
+  a { color: var(--b); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <main class="solo">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><i></i><i></i></div>
+      <h1 class="q-big">Widget de Nosotros para el iPhone</h1>
+      <p>Muestra en tu pantalla de inicio los días de vuestra historia, la pregunta de hoy, cómo está tu pareja y su última nota.</p>
+    </div>
+
+    <section class="card">
+      <h3>Cómo ponerlo</h3>
+      <ol class="steps-big">
+        <li><span>Instala <a href="https://apps.apple.com/app/scriptable/id1405459188">Scriptable</a> desde la App Store. Es gratis.</span></li>
+        <li><span>Toca <b>Copiar el código</b> aquí abajo.</span></li>
+        <li><span>Abre Scriptable, toca <b>+</b> arriba a la derecha y pega el código. Toca el título de arriba y llámalo <b>Nosotros</b>.</span></li>
+        <li><span>Toca el botón de reproducir (▶) abajo a la derecha y entra con tu email y contraseña de Nosotros.</span></li>
+        <li><span>En la pantalla de inicio, mantén pulsado un hueco, toca <b>Editar</b> → <b>Añadir widget</b>, busca <b>Scriptable</b> y elige el tamaño.</span></li>
+        <li><span>Mantén pulsado el widget nuevo, toca <b>Editar widget</b> y en <b>Script</b> elige <b>Nosotros</b>.</span></li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <button class="btn primary block" id="copyBtn" disabled>Cargando el código…</button>
+      <p class="err" id="copyErr" hidden></p>
+      <label class="field" for="code">Si el botón no funciona, mantén pulsado el texto, elige «Seleccionar todo» y cópialo.
+        <textarea id="code" class="code-box" readonly></textarea>
+      </label>
+    </section>
+
+    <section class="card">
+      <h3>Bueno saber</h3>
+      <div class="note-box">El iPhone actualiza los widgets por su cuenta, normalmente cada 15 minutos o más, así que lo último puede tardar un poco en aparecer.</div>
+      <div class="note-box">Al tocar el widget se abre Nosotros en Safari. Tu contraseña no se guarda: solo queda una sesión en el llavero del iPhone. Para cerrarla, vuelve a ejecutar el script en Scriptable.</div>
+      <div class="note-box">También puedes ponerlo en la pantalla de bloqueo: mantén pulsada la pantalla bloqueada, toca <b>Personalizar</b> y añade un widget de Scriptable.</div>
+    </section>
+
+    <a href="./">← Volver a Nosotros</a>
+  </main>
+</div>
+<script>
+  const btn = document.getElementById('copyBtn');
+  const box = document.getElementById('code');
+  const err = document.getElementById('copyErr');
+  fetch('widget/nosotros-widget.js', { cache: 'no-store' })
+    .then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then((text) => { box.value = text; btn.disabled = false; btn.textContent = 'Copiar el código'; })
+    .catch(() => { btn.textContent = 'No se pudo cargar el código'; err.textContent = 'Revisa la conexión y recarga la página.'; err.hidden = false; });
+  btn.addEventListener('click', () => {
+    const done = () => { btn.textContent = 'Copiado. Ahora pégalo en Scriptable'; };
+    const fallback = () => { box.focus(); box.select(); box.setSelectionRange(0, box.value.length); err.textContent = 'No se pudo copiar solo. El texto ya está seleccionado: cópialo tú.'; err.hidden = false; };
+    try { navigator.clipboard.writeText(box.value).then(done, fallback); } catch (e) { fallback(); }
+  });
+</script>
+</body>
+</html>

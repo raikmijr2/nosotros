@@ -638,6 +638,11 @@ function ajustesHTML() {
       <ol class="steps muted"><li>Abre la app en Safari.</li><li>Toca Compartir.</li><li>Elige «Añadir a pantalla de inicio».</li></ol>
     </section>
     <section class="card">
+      <h3>Widget para la pantalla de inicio</h3>
+      <p class="muted">Ve los días de vuestra historia, la pregunta de hoy y cómo está ${nameOf(partner())} sin abrir la app.</p>
+      <a class="btn block" href="widget.html">Cómo poner el widget</a>
+    </section>
+    <section class="card">
       <p class="muted">Sesión iniciada como ${esc(st.user.email)}. Solo vosotros dos podéis ver lo que escribís.</p>
       <button class="btn block" data-act="signout">Cerrar sesión</button>
     </section>
