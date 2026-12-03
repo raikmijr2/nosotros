@@ -629,6 +629,7 @@ function ajustesHTML() {
     </section>
     <form class="card form" id="profileForm" novalidate>
       <label class="field" for="myName">Tu nombre<input type="text" id="myName" maxlength="30" value="${esc(st.profile.name)}"></label>
+      ${partner() ? `<label class="field" for="partnerName">Nombre de tu pareja<input type="text" id="partnerName" maxlength="30" value="${esc((st.couple.names || {})[partner()] || '')}"></label>` : ''}
       <label class="field" for="coupleStart">Fecha en que empezasteis<input type="date" id="coupleStart" max="${st.today}" value="${st.couple.startedOn || ''}"></label>
       ${errP('profileErr')}
       <button class="btn primary block" type="submit">Guardar</button>
@@ -862,11 +863,16 @@ document.addEventListener('submit', async (e) => {
   }
   if (id === 'profileForm') {
     const name = $('#myName').value.trim(), start = $('#coupleStart').value || null;
+    const p = partner(), partnerInput = $('#partnerName');
+    const partnerName = partnerInput ? partnerInput.value.trim() : '';
     if (!name) return showErr('#profileErr', 'Escribe tu nombre.');
+    if (partnerInput && !partnerName) return showErr('#profileErr', 'Escribe el nombre de tu pareja.');
     if (start && start > st.today) return showErr('#profileErr', 'La fecha no puede ser futura.');
     await guard(async () => {
       await updateDoc(doc(db, 'users', me()), { name });
-      await updateDoc(doc(db, 'couples', cid), { [`names.${me()}`]: name, startedOn: start });
+      const changes = { [`names.${me()}`]: name, startedOn: start };
+      if (p && partnerInput) changes[`names.${p}`] = partnerName;
+      await updateDoc(doc(db, 'couples', cid), changes);
       toast('Guardado');
     });
   }
