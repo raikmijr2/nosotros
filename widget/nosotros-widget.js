@@ -6,7 +6,7 @@
 // Solo se guarda un token de sesión en el llavero del iPhone, nunca tu contraseña.
 // El script se actualiza solo cuando hay una versión nueva publicada en la web de Nosotros.
 
-const VERSION = 3;
+const VERSION = 4;
 const API_KEY = 'AIzaSyBjl_9oUrA649GbgXCL26UpLzAhhBlpm2c';
 const PROJECT = 'nosotros-pareja-46948';
 const APP_URL = 'https://raikmijr2.github.io/nosotros/';
@@ -164,7 +164,9 @@ async function loadData() {
     latestNote(ctx.cid, ctx.partner, ctx.s.token),
     questionOfDay(base.today),
   ]);
-  return { ...base, answered: (day && day.answered) || {}, mood: (day && day.mood) || {}, note, question };
+  // Mensaje fijo elegido en Ajustes: sustituye al último mensaje de tu pareja
+  const fixed = String((ctx.couple.widgetNote || {})[ctx.s.uid] || '').trim();
+  return { ...base, answered: (day && day.answered) || {}, mood: (day && day.mood) || {}, note: fixed ? { text: fixed, at: null } : note, question };
 }
 
 // Acciones que se lanzan desde el widget
@@ -290,7 +292,7 @@ function noteBubble(parent, d, size, lines) {
   b.setPadding(7, 10, 7, 10);
   if (d.note) {
     addLabel(b, d.note.text, size, C.bubbleInk, 'semibold', lines);
-    addLabel(b, when(d.note.at), 9, C.bubbleInk, 'regular');
+    if (d.note.at) addLabel(b, when(d.note.at), 9, C.bubbleInk, 'regular');
   } else {
     addLabel(b, `${d.partnerName} aún no te ha enviado ningún mensaje`, size - 1, C.bubbleInk, 'regular', lines);
   }

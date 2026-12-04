@@ -631,6 +631,8 @@ function ajustesHTML() {
       <label class="field" for="myName">Tu nombre<input type="text" id="myName" maxlength="30" value="${esc(st.profile.name)}"></label>
       ${partner() ? `<label class="field" for="partnerName">Nombre de tu pareja<input type="text" id="partnerName" maxlength="30" value="${esc((st.couple.names || {})[partner()] || '')}"></label>` : ''}
       <label class="field" for="coupleStart">Fecha en que empezasteis<input type="date" id="coupleStart" max="${st.today}" value="${st.couple.startedOn || ''}"></label>
+      ${partner() ? `<label class="field" for="widgetNote">Mensaje fijo en tu widget<input type="text" id="widgetNote" maxlength="280" placeholder="Vacío: el último mensaje de ${nameOf(partner())}" value="${esc(((st.couple.widgetNote || {})[me()]) || '')}"></label>
+      <p class="muted">Si lo rellenas, tu widget muestra este texto en lugar del último mensaje de ${nameOf(partner())}.</p>` : ''}
       ${errP('profileErr')}
       <button class="btn primary block" type="submit">Guardar</button>
     </form>
@@ -872,6 +874,8 @@ document.addEventListener('submit', async (e) => {
       await updateDoc(doc(db, 'users', me()), { name });
       const changes = { [`names.${me()}`]: name, startedOn: start };
       if (p && partnerInput) changes[`names.${p}`] = partnerName;
+      const widgetInput = $('#widgetNote');
+      if (widgetInput) changes[`widgetNote.${me()}`] = widgetInput.value.trim();
       await updateDoc(doc(db, 'couples', cid), changes);
       toast('Guardado');
     });
